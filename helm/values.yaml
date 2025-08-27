@@ -1,0 +1,182 @@
+# 停车场系统 Helm Chart 配置
+
+# 全局配置
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# 应用配置
+app:
+  name: parking-system
+  version: 1.0.0
+
+# 镜像配置
+image:
+  repository: parking-system
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+# 副本配置
+replicaCount: 2
+
+# 服务配置
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  annotations: {}
+
+# Ingress 配置
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+  hosts:
+    - host: parking-system.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# 资源配置
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+# 自动扩缩容配置
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# 健康检查配置
+healthCheck:
+  liveness:
+    enabled: true
+    path: /actuator/health/liveness
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    enabled: true
+    path: /actuator/health/readiness
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  startup:
+    enabled: true
+    path: /actuator/health
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 30
+
+# 配置管理
+config:
+  # Spring Boot 配置
+  application:
+    server:
+      port: 8080
+    spring:
+      application:
+        name: parking-system
+      datasource:
+        url: "jdbc:h2:mem:parking_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE"
+        driver-class-name: "org.h2.Driver"
+        username: "sa"
+        password: ""
+      h2:
+        console:
+          enabled: true
+          path: "/h2-console"
+          settings:
+            web-allow-others: true
+      jpa:
+        database-platform: "org.hibernate.dialect.H2Dialect"
+        hibernate:
+          ddl-auto: "create-drop"
+        show-sql: false
+        defer-datasource-initialization: true
+      sql:
+        init:
+          mode: "always"
+          data-locations: "classpath:data.sql"
+    logging:
+      level:
+        com.parking: INFO
+        org.springframework.web: INFO
+    management:
+      endpoints:
+        web:
+          exposure:
+            include: "health,info,metrics,prometheus"
+      endpoint:
+        health:
+          show-details: "always"
+
+# 安全配置
+security:
+  enabled: true
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+
+# 网络策略
+networkPolicy:
+  enabled: true
+  ingress:
+    enabled: true
+  egress:
+    enabled: true
+
+# Pod 中断预算
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# 监控配置
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    path: /actuator/prometheus
+
+# 节点选择器
+nodeSelector: {}
+
+# 容忍度
+tolerations: []
+
+# 亲和性
+affinity: {}
+
+# Pod 注解
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/actuator/prometheus"
+
+# 服务账户
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# 环境变量
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    value: "k8s"
+  - name: JAVA_OPTS
+    value: "-Xmx512m -Xms256m -Djava.security.egd=file:/dev/./urandom"

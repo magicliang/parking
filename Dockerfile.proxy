@@ -1,0 +1,5 @@
+# This Dockerfile has been removed
+# The Python proxy service is no longer needed
+# The project now uses pure Java Spring Boot with built-in static file serving
+# Please use Dockerfile.java-only for pure Java deployment
+# Or refer to JAVA_ONLY_GUIDE.md for instructions

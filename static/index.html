@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车场管理系统 - 测试面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #dc3545;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.online {
+            background: #28a745;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+
+        .log-area {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+        }
+
+        .links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .link-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .link-btn:hover {
+            background: #5a6268;
+            text-decoration: none;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 停车场管理系统</h1>
+            <p>容器测试环境 - 实时监控面板</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator" id="systemStatus"></div>
+                <span>系统状态: <span id="statusText">检查中...</span></span>
+            </div>
+            <div class="status-item">
+                <span>数据库: MySQL</span>
+            </div>
+            <div class="status-item">
+                <span>最后更新: <span id="lastUpdate">-</span></span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="grid">
+                <!-- 系统统计 -->
+                <div class="card">
+                    <h3>📊 系统统计</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalSpaces">-</div>
+                            <div class="stat-label">总停车位</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="availableSpaces">-</div>
+                            <div class="stat-label">可用车位</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="occupiedSpaces">-</div>
+                            <div class="stat-label">已占用</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-info" onclick="refreshStats()">刷新统计</button>
+                </div>
+
+                <!-- 车辆入场 -->
+                <div class="card">
+                    <h3>🚙 车辆入场测试</h3>
+                    <div class="form-group">
+                        <label>车牌号</label>
+                        <input type="text" class="form-control" id="licensePlate" placeholder="例: 京A12345">
+                    </div>
+                    <div class="form-group">
+                        <label>车辆类型</label>
+                        <select class="form-control" id="vehicleType">
+                            <option value="MOTORCYCLE">摩托车</option>
+                            <option value="REGULAR" selected>普通车辆</option>
+                            <option value="TRUCK">卡车</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="vehicleEntry()">车辆入场</button>
+                </div>
+
+                <!-- 车辆出场 -->
+                <div class="card">
+                    <h3>🚗 车辆出场测试</h3>
+                    <div class="form-group">
+                        <label>停车票ID</label>
+                        <input type="number" class="form-control" id="ticketId" placeholder="输入停车票ID">
+                    </div>
+                    <button class="btn btn-danger" onclick="vehicleExit()">车辆出场</button>
+                    <button class="btn btn-info" onclick="getActiveTickets()">查看活跃票据</button>
+                </div>
+
+                <!-- 系统操作 -->
+                <div class="card">
+                    <h3>⚙️ 系统操作</h3>
+                    <button class="btn" onclick="runFullTest()">运行完整测试</button>
+                    <button class="btn btn-info" onclick="checkHealth()">健康检查</button>
+                    <button class="btn btn-success" onclick="clearLog()">清空日志</button>
+                </div>
+            </div>
+
+            <!-- 操作日志 -->
+            <div class="card">
+                <h3>📝 操作日志</h3>
+                <div class="log-area" id="logArea">系统就绪，等待操作...</div>
+            </div>
+
+            <!-- 快速链接 -->
+            <div class="links">
+                <a href="/swagger-ui.html" class="link-btn" target="_blank">📚 API文档</a>
+                <a href="/actuator/health" class="link-btn" target="_blank">💚 健康检查</a>
+                <a href="/actuator/info" class="link-btn" target="_blank">ℹ️ 系统信息</a>
+                <a href="/actuator/metrics" class="link-btn" target="_blank">📈 性能指标</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let logArea = document.getElementById('logArea');
+
+        // 日志函数
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            logArea.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function clearLog() {
+            logArea.textContent = '日志已清空...\n';
+        }
+
+        // API调用函数
+        async function apiCall(method, endpoint, data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(API_BASE + endpoint, options);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    return { success: true, data: result };
+                } else {
+                    return { success: false, error: result };
+                }
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        // 检查系统健康状态
+        async function checkHealth() {
+            log('检查系统健康状态...');
+            try {
+                const response = await fetch('/actuator/health');
+                const health = await response.json();
+                
+                const statusIndicator = document.getElementById('systemStatus');
+                const statusText = document.getElementById('statusText');
+                
+                if (health.status === 'UP') {
+                    statusIndicator.classList.add('online');
+                    statusText.textContent = '在线';
+                    log('系统健康状态: 正常', 'success');
+                } else {
+                    statusIndicator.classList.remove('online');
+                    statusText.textContent = '异常';
+                    log('系统健康状态: 异常', 'error');
+                }
+                
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+            } catch (error) {
+                log('健康检查失败: ' + error.message, 'error');
+            }
+        }
+
+        // 刷新统计信息
+        async function refreshStats() {
+            log('刷新系统统计...');
+            const result = await apiCall('GET', '/parking-lot/spaces');
+            
+            if (result.success) {
+                const spaces = result.data;
+                const total = spaces.length;
+                const available = spaces.filter(s => s.status === 'AVAILABLE').length;
+                const occupied = total - available;
+                
+                document.getElementById('totalSpaces').textContent = total;
+                document.getElementById('availableSpaces').textContent = available;
+                document.getElementById('occupiedSpaces').textContent = occupied;
+                
+                log(`统计更新: 总计${total}个车位，可用${available}个，已占用${occupied}个`, 'success');
+            } else {
+                log('获取统计信息失败: ' + JSON.stringify(result.error), 'error');
+            }
+        }
+
+        // 车辆入场
+        async function vehicleEntry() {
+            const licensePlate = document.getElementById('licensePlate').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            
+            if (!licensePlate) {
+                log('请输入车牌号', 'error');
+                return;
+            }
+            
+            log(`车辆入场: ${licensePlate} (${vehicleType})`);
+            
+            const result = await apiCall('POST', '/vehicles/entry', {
+                licensePlate: licensePlate,
+                vehicleType: vehicleType
+            });
+            
+            if (result.success) {
+                log(`入场成功! 停车票ID: ${result.data.ticketId}, 停车位: ${result.data.spaceNumber}`, 'success');
+                document.getElementById('ticketId').value = result.data.ticketId;
+                refreshStats();
+            } else {
+                log('入场失败: ' + JSON.stringify(result.error), 'error');
+            }
+        }
+
+        // 车辆出场
+        async function vehicleExit() {
+            const ticketId = document.getElementById('ticketId').value;
+            
+            if (!ticketId) {
+                log('请输入停车票ID', 'error');
+                return;
+            }
+            
+            log(`车辆出场: 票据ID ${ticketId}`);
+            
+            const result = await apiCall('POST', '/vehicles/exit', {
+                ticketId: parseInt(ticketId)
+            });
+            
+            if (result.success) {
+                log(`出场成功! 停车费用: ¥${result.data.fee}`, 'success');
+                refreshStats();
+            } else {
+                log('出场失败: ' + JSON.stringify(result.error), 'error');
+            }
+        }
+
+        // 获取活跃票据
+        async function getActiveTickets() {
+            log('获取活跃停车票据...');
+            const result = await apiCall('GET', '/vehicles/tickets/active');
+            
+            if (result.success) {
+                const tickets = result.data;
+                log(`当前活跃票据数量: ${tickets.length}`, 'success');
+                tickets.forEach(ticket => {
+                    log(`票据 ${ticket.ticketId}: ${ticket.licensePlate} - 停车位 ${ticket.spaceId}`);
+                });
+            } else {
+                log('获取活跃票据失败: ' + JSON.stringify(result.error), 'error');
+            }
+        }
+
+        // 运行完整测试
+        async function runFullTest() {
+            log('开始运行完整测试套件...');
+            
+            // 生成随机车牌号
+            const randomPlate = 'TEST' + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            
+            // 1. 检查健康状态
+            await checkHealth();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // 2. 刷新统计
+            await refreshStats();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // 3. 车辆入场
+            document.getElementById('licensePlate').value = randomPlate;
+            await vehicleEntry();
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // 4. 车辆出场
+            await vehicleExit();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // 5. 最终统计
+            await refreshStats();
+            
+            log('完整测试套件执行完成!', 'success');
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            log('停车场管理系统测试面板已加载');
+            checkHealth();
+            refreshStats();
+            
+            // 每30秒自动刷新状态
+            setInterval(() => {
+                checkHealth();
+                refreshStats();
+            }, 30000);
+        };
+    </script>
+</body>
+</html>

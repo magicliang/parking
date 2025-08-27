@@ -1,0 +1,37 @@
+# 使用官方的OpenJDK 8镜像作为基础镜像
+FROM openjdk:8-jdk-alpine
+
+# 设置工作目录
+WORKDIR /app
+
+# 安装必要的工具
+RUN apk add --no-cache curl
+
+# 复制Maven配置文件
+COPY pom.xml .
+
+# 复制源代码
+COPY src ./src
+
+# 安装Maven
+RUN apk add --no-cache maven
+
+# 构建应用
+RUN mvn clean package -DskipTests
+
+# 复制静态文件到构建后的资源目录
+COPY static ./target/classes/static
+
+# 暴露端口
+EXPOSE 8080
+
+# 设置环境变量
+ENV SPRING_PROFILES_ACTIVE=mysql
+ENV MYSQL_HOST=11.142.154.110
+ENV MYSQL_PORT=3306
+ENV MYSQL_DATABASE=hof9xmm5
+ENV MYSQL_USERNAME=with_vqwrkjbrwupeuspb
+ENV MYSQL_PASSWORD="2lXeNX)e1IrJ(s"
+
+# 启动应用
+CMD ["java", "-jar", "target/parking-system-1.0.0.jar", "--spring.profiles.active=mysql"]

@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: parking-system-service
+  namespace: parking-system
+  labels:
+    app: parking-system
+    component: service
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/actuator/prometheus"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app: parking-system
+  sessionAffinity: None

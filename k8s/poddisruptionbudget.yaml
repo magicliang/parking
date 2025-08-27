@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: parking-system-pdb
+  namespace: parking-system
+  labels:
+    app: parking-system
+    component: availability
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: parking-system

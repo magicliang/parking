@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: parking-system
+  namespace: parking-system
+
+namespace: parking-system
+
+resources:
+- namespace.yaml
+- configmap.yaml
+- deployment.yaml
+- service.yaml
+- ingress.yaml
+- hpa.yaml
+- servicemonitor.yaml
+- networkpolicy.yaml
+- poddisruptionbudget.yaml
+
+commonLabels:
+  app: parking-system
+  managed-by: kustomize
+
+images:
+- name: parking-system
+  newTag: 1.0.0
+
+replicas:
+- name: parking-system
+  count: 2

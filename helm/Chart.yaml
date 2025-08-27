@@ -1,0 +1,19 @@
+apiVersion: v2
+name: parking-system
+description: 停车场管理系统 Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://github.com/your-org/parking-system
+sources:
+  - https://github.com/your-org/parking-system
+maintainers:
+  - name: Parking System Team
+    email: team@parking-system.com
+keywords:
+  - parking
+  - management
+  - spring-boot
+  - java
+annotations:
+  category: Application

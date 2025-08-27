@@ -1,0 +1,2 @@
+# This Python requirements file has been removed
+# The project now uses pure Java Spring Boot without Python dependencies

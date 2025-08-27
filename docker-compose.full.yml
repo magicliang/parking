@@ -1,0 +1,9 @@
+# This docker-compose file has been removed
+# It was designed for the full system including Python proxy service
+# The project now uses pure Java Spring Boot without Python dependencies
+# 
+# Please use docker-compose.java-only.yml instead for pure Java deployment
+# Or refer to JAVA_ONLY_GUIDE.md for instructions
+#
+# For pure Java deployment:
+# docker-compose -f docker-compose.java-only.yml up -d
